@@ -1,16 +1,16 @@
-#message-list-item {
+#list-list-item {
   --padding-start: 0;
   --inner-padding-end: 0;
 }
 
-#message-list-item ion-label {
+#list-list-item ion-label {
   margin-top: 12px;
   margin-bottom: 12px;
 
   overflow: hidden;
 }
 
-#message-list-item ion-label h2 {
+#list-list-item ion-label h2 {
   font-weight: 600;
   margin: 0;
 
@@ -26,31 +26,31 @@
   justify-content: space-between;
 }
 
-#message-list-item p {
+#list-list-item p {
   white-space: nowrap;
   width: 95%;
 }
 
-#message-list-item .date {
+#list-list-item .date {
   align-items: center;
   display: flex;
 }
 
-#message-list-item ion-icon {
+#list-list-item ion-icon {
   color: #c9c9ca;
 }
 
-#message-list-item ion-note {
+#list-list-item ion-note {
   font-size: 0.9375rem;
   margin-right: 8px;
   font-weight: normal;
 }
 
-#message-list-item ion-note.md {
+#list-list-item ion-note.md {
   margin-right: 14px;
 }
 
-#message-list-item .dot {
+#list-list-item .dot {
   display: block;
   height: 12px;
   width: 12px;
@@ -59,6 +59,6 @@
   margin: 16px 10px 16px 16px;
 }
 
-#message-list-item .dot-unread {
+#list-list-item .dot-unread {
   background: var(--ion-color-primary);
 }
