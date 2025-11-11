@@ -1,6 +1,6 @@
 import ListListItem from "../components/ListListItem";
 import { useState } from "react";
-import { List, getLists } from "../data/list";
+import { List, getLists, initializeLists } from "../data/list";
 import {
   IonContent,
   IonList,
@@ -15,8 +15,10 @@ const Home: React.FC = () => {
   const [lists, setLists] = useState<List[]>([]);
 
   useIonViewWillEnter(() => {
-    const lsts = getLists();
-    setLists(lsts);
+    initializeLists().then(() => {
+      const lsts = getLists();
+      setLists(lsts);
+    });
   });
 
   const refresh = (e: CustomEvent) => {

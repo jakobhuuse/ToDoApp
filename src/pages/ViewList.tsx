@@ -1,18 +1,13 @@
 import { useState } from "react";
-import { List, getList } from "../data/list";
+import { List, getList, saveLists, initializeLists } from "../data/list";
 import {
-  IonBackButton,
-  IonButtons,
   IonContent,
-  IonHeader,
-  IonIcon,
   IonItem,
   IonLabel,
+  IonList,
   IonPage,
-  IonToolbar,
   useIonViewWillEnter,
 } from "@ionic/react";
-import { personCircle } from "ionicons/icons";
 import { useParams } from "react-router";
 import "./ViewList.css";
 
@@ -21,37 +16,66 @@ function ViewList() {
   const params = useParams<{ id: string }>();
 
   useIonViewWillEnter(() => {
-    const lst = getList(parseInt(params.id, 10));
-    setList(lst);
+    initializeLists().then(() => {
+      const lst = getList(parseInt(params.id, 10));
+      if (lst) {
+        const ordered = [...lst.items].sort(
+          (a, b) => Number(a.done) - Number(b.done)
+        );
+        lst.items = ordered;
+        setList({ ...lst });
+      }
+    });
   });
 
-  return (
-    <IonPage id="view-message-page">
-      <IonHeader translucent>
-        <IonToolbar>
-          <IonButtons slot="start">
-            <IonBackButton text="Inbox" defaultHref="/home"></IonBackButton>
-          </IonButtons>
-        </IonToolbar>
-      </IonHeader>
+  const toggleDone = async (index: number) => {
+    if (!list) return;
+    const newItems = list.items.map((it, i) =>
+      i === index ? { ...it, done: !it.done } : it
+    );
 
+    const ordered = [...newItems].sort(
+      (a, b) => Number(a.done) - Number(b.done)
+    );
+
+    const global = getList(list.id);
+    if (global) {
+      global.items = ordered;
+    }
+
+    await saveLists();
+
+    setList({ ...list, items: ordered });
+  };
+
+  return (
+    <IonPage id="view-list-page">
       <IonContent fullscreen>
         {list ? (
-          <>
-            <IonItem>
-              <IonIcon
-                aria-hidden="true"
-                icon={personCircle}
-                color="primary"
-              ></IonIcon>
-              <IonLabel className="ion-text-wrap">
-                <h2>{list.title}</h2>
-              </IonLabel>
-            </IonItem>
-          </>
-        ) : (
-          <div>Message not found</div>
-        )}
+          <div className="view-list-container">
+            <h1>{list.title}</h1>
+
+            <IonList>
+              {list.items.map((item, idx) => (
+                <IonItem
+                  key={`${item.name}-${idx}`}
+                  button
+                  onClick={() => toggleDone(idx)}
+                >
+                  <IonLabel className="ion-text-wrap">
+                    <h2
+                      style={{
+                        textDecoration: item.done ? "line-through" : "none",
+                      }}
+                    >
+                      {item.name}
+                    </h2>
+                  </IonLabel>
+                </IonItem>
+              ))}
+            </IonList>
+          </div>
+        ) : null}
       </IonContent>
     </IonPage>
   );
