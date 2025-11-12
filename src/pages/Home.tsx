@@ -1,5 +1,4 @@
-import { useState } from "react";
-import type { KeyboardEvent } from "react";
+import { useState, useRef } from "react";
 import type { InputChangeEventDetail } from "@ionic/core";
 import {
   List,
@@ -28,6 +27,7 @@ import "./Home.css";
 const Home: React.FC = () => {
   const [lists, setLists] = useState<List[]>([]);
   const [newListTitle, setNewListTitle] = useState("");
+  const inputRef = useRef<HTMLIonInputElement>(null);
 
   useIonViewWillEnter(() => {
     initializeLists().then(() => {
@@ -45,18 +45,23 @@ const Home: React.FC = () => {
   const addList = async () => {
     const title = newListTitle.trim();
     if (!title) return;
+    await initializeLists(); // Ensure lists are loaded before adding
     const current = getLists();
     const maxId = current.length ? Math.max(...current.map((l) => l.id)) : -1;
     const newList: List = { title, items: [], id: maxId + 1 };
     const newLists = [...current, newList];
     await persistLists(newLists);
-    setLists(newLists);
+    setLists([...newLists]); // Create new array reference for React to detect change
     setNewListTitle("");
+    // Focus back on input after a brief delay to ensure state updates
+    setTimeout(() => {
+      inputRef.current?.setFocus();
+    }, 0);
   };
 
   return (
     <IonPage id="home-page">
-      <IonContent fullscreen>
+      <IonContent>
         <IonRefresher slot="fixed" onIonRefresh={refresh}>
           <IonRefresherContent></IonRefresherContent>
         </IonRefresher>
@@ -72,10 +77,10 @@ const Home: React.FC = () => {
                 slot="end"
                 fill="clear"
                 onClick={(e) => {
+                  e.preventDefault();
                   e.stopPropagation();
-                  // delete list
                   const newLists = getLists().filter((l) => l.id !== m.id);
-                  persistLists(newLists).then(() => setLists(newLists));
+                  persistLists(newLists).then(() => setLists([...newLists]));
                 }}
               >
                 <IonIcon icon={trashOutline} />
@@ -86,22 +91,24 @@ const Home: React.FC = () => {
 
         <IonFooter>
           <IonToolbar>
-            <IonItem>
-              <IonInput
-                value={newListTitle}
-                placeholder="New list title"
-                onIonChange={(e: CustomEvent<InputChangeEventDetail>) =>
-                  setNewListTitle(e.detail?.value ?? "")
-                }
-                onKeyDown={(e: KeyboardEvent<HTMLIonInputElement>) => {
-                  if ((e as KeyboardEvent).key === "Enter") {
-                    e.preventDefault();
-                    addList();
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                addList();
+              }}
+            >
+              <IonItem>
+                <IonInput
+                  ref={inputRef}
+                  value={newListTitle}
+                  placeholder="New list title"
+                  enterkeyhint="done"
+                  onIonInput={(e: CustomEvent<InputChangeEventDetail>) =>
+                    setNewListTitle(e.detail?.value ?? "")
                   }
-                }}
-              />
-              <IonButton onClick={() => addList()}>Create list</IonButton>
-            </IonItem>
+                />
+              </IonItem>
+            </form>
           </IonToolbar>
         </IonFooter>
       </IonContent>

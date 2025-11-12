@@ -1,0 +1,23 @@
+#home-page ion-content::part(scroll) {
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+#home-page ion-footer ion-item {
+  border: 2px solid var(--ion-color-primary, #3880ff);
+  border-radius: 8px;
+  --background: transparent;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --inner-padding-start: 0;
+  --inner-padding-end: 0;
+  margin: 12px;
+}
+
+#home-page ion-footer ion-input {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  font-size: 1rem;
+}

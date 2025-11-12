@@ -1,6 +1,7 @@
-import { useState } from "react";
-import type { MouseEvent, KeyboardEvent } from "react";
+import { useState, useRef, useEffect } from "react";
+import type { MouseEvent } from "react";
 import type { InputChangeEventDetail } from "@ionic/core";
+import { App as CapacitorApp } from "@capacitor/app";
 import { List, getList, saveLists, initializeLists } from "../data/list";
 import {
   IonContent,
@@ -13,15 +14,45 @@ import {
   IonButton,
   IonIcon,
   useIonViewWillEnter,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
 } from "@ionic/react";
-import { trashOutline } from "ionicons/icons";
+import { trashOutline, arrowBackOutline } from "ionicons/icons";
 import { useParams } from "react-router";
+import { useHistory } from "react-router-dom";
 import "./ViewList.css";
 
 function ViewList() {
   const [list, setList] = useState<List>();
   const params = useParams<{ id: string }>();
+  const history = useHistory();
   const [newItemName, setNewItemName] = useState("");
+  const inputRef = useRef<HTMLIonInputElement>(null);
+
+  useEffect(() => {
+    // Handle Android back button
+    const setupBackButton = async () => {
+      const backButtonListener = await CapacitorApp.addListener(
+        "backButton",
+        () => {
+          history.push("/home");
+        }
+      );
+      return backButtonListener;
+    };
+
+    let listener: { remove: () => void } | null = null;
+    setupBackButton().then((l) => {
+      listener = l;
+    });
+
+    return () => {
+      if (listener) {
+        listener.remove();
+      }
+    };
+  }, [history]);
 
   useIonViewWillEnter(() => {
     initializeLists().then(() => {
@@ -33,6 +64,9 @@ function ViewList() {
         lst.items = ordered;
         setList({ ...lst });
         // no automatic focus
+      } else {
+        // List was deleted, navigate back to home
+        history.push("/home");
       }
     });
   });
@@ -54,7 +88,7 @@ function ViewList() {
 
     await saveLists();
 
-    setList({ ...list, items: ordered });
+    setList({ ...list, items: [...ordered] }); // Create new array reference
   };
 
   const addItem = async () => {
@@ -77,8 +111,12 @@ function ViewList() {
 
     await saveLists();
 
-    setList({ ...list, items: ordered });
+    setList({ ...list, items: [...ordered] });
     setNewItemName("");
+    // Focus back on input after a brief delay to ensure state updates
+    setTimeout(() => {
+      inputRef.current?.setFocus();
+    }, 0);
   };
 
   const deleteItem = async (index: number) => {
@@ -92,32 +130,44 @@ function ViewList() {
       global.items = ordered;
     }
     await saveLists();
-    setList({ ...list, items: ordered });
+    setList({ ...list, items: [...ordered] });
   };
 
   return (
     <IonPage id="view-list-page">
-      <IonContent fullscreen>
+      <IonHeader>
+        <IonToolbar>
+          <IonButton
+            slot="start"
+            fill="clear"
+            onClick={() => history.push("/home")}
+          >
+            <IonIcon icon={arrowBackOutline} />
+          </IonButton>
+          <IonTitle>{list?.title}</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent>
         {list ? (
           <div className="view-list-container">
-            <h1>{list.title}</h1>
-
-            <IonItem>
-              <IonInput
-                value={newItemName}
-                placeholder="Add new item"
-                onIonChange={(e: CustomEvent<InputChangeEventDetail>) =>
-                  setNewItemName(e.detail?.value ?? "")
-                }
-                onKeyDown={(e: KeyboardEvent<HTMLIonInputElement>) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addItem();
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                addItem();
+              }}
+            >
+              <IonItem>
+                <IonInput
+                  ref={inputRef}
+                  value={newItemName}
+                  placeholder="Add new item"
+                  enterkeyhint="done"
+                  onIonInput={(e: CustomEvent<InputChangeEventDetail>) =>
+                    setNewItemName(e.detail?.value ?? "")
                   }
-                }}
-              />
-              <IonButton onClick={() => addItem()}>Add</IonButton>
-            </IonItem>
+                />
+              </IonItem>
+            </form>
 
             <IonList>
               {(() => {
