@@ -1,6 +1,7 @@
 # ToDoApp
 
 This README documents how to set up and emulate this Ionic + Capacitor Android app.
+Development and testing was done on the android studio emulator version 16.0.
 
 
 ## Prerequisites
@@ -26,7 +27,7 @@ npm install
 npm run dev
 ```
 
-- Emulate on preffered device
+- Emulate on android device
 
 ```powershell
 npm run emulate
