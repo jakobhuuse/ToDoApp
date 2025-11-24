@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-- Emulate on Android with live-reload
+- Emulate on preffered device
 
 ```powershell
 npm run emulate

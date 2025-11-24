@@ -6,10 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "ionic build",
-    "emulate": "ionic cap run android --livereload --external",
+    "emulate": "ionic cap run",
     "preview": "vite preview",
-    "test.e2e": "cypress run",
-    "test.unit": "vitest",
     "lint": "eslint"
   },
   "dependencies": {
