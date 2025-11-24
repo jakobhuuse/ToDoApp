@@ -11,7 +11,7 @@ Development and testing was done on the android studio emulator version 16.0.
 - Android Studio (Android SDK & AVD Manager)
 - Ionic CLI: `npm i -g @ionic/cli`
 
-## Useful npm scripts
+## Scripts for running and building the project
 
 Run these from the project root:
 
